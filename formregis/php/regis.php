@@ -1,39 +1,49 @@
-<html>
-
-<head>
-    <title>proses data dari form</title>
-</head>
-
-<body>
-    <h1>proses simpan buku tamu</h1>
-    <?
-    ///membuat koneksi ke database
-    $server = "localhost"; ///nama server
-    $username = "root"; ///nama username mysql
-    $password = ""; ///password, kosongkan jika tidak ada
-    $database = "websederhana"; ///nama database yang dipilih
-
-    mysql_connect($server, $username, $password, $database) or die("Koneksinya Gagal"); ///koneksi ke database
-    mysql_select_db($websederhana) or die("Databasenya Gak Ada"); ///memilih database, dan menampilkan pesan jika gagal
-    ///mengambil data dari form
-    $namauser = $_POST[username];
-    $email = $_POST[email];
-    $password = $_POST[password];
-    $name = $_POST[name];
-    $status = $_POST[statuspendaftar];
-
-    ///input ke tabel pengunjung
-    $input = mysql_query("INSERT INTO register (username, email, password, name, statuspendaftar) VALUES ('$namauser', '$email', '$password', '$name', '$status)");
-    ///cek sudah terinput atau belum
-    if ($input) ///jika sukses
-    {
-        echo "Buku tamu berhasil disimpan";
-    } else ///jika gagal
-    {
-        echo "Buku tamu gagal disimpan";
+<php
+ if ($_POST['Submit'] == "Submit") {
+    $id_mahasiswa    = $_POST['id_mahasiswa'];
+    $nama            = $_POST['nama'];
+    $jurusan        = $_POST['jurusan'];
+    $alamat            = $_POST['alamat'];
+    $telepon        = $_POST['telepon'];
+    //validasi data data kosong
+    if (empty($_POST['id_mahasiswa'])||empty($_POST['nama'])||empty($_POST['alamat'])||empty($_POST['telepon'])) {
+        ?>
+            <script language="JavaScript">
+                alert('Data Harap Dilengkapi!');
+                document.location='download-script-form-input-data.php';
+            </script>
+        <?php
     }
+    else {
+    include "../../koneksi-tutor.php";
+    //cek NIM di database
+    $cek=mysql_num_rows (mysql_query("SELECT id_mahasiswa FROM mahasiswa WHERE id_mahasiswa='$_POST[id_mahasiswa]'"));
+    if ($cek > 0) {
     ?>
-    | <a href=".html">OK</a>
-</body>
-
-</html>
+        <script language="JavaScript">
+        alert('NIM sudah dipakai!, silahkan ganti NIM yang lain');
+        document.location='download-script-form-input-data.php';
+        </script>
+    <?php
+    }
+    //Masukan data ke Table
+    $input    ="INSERT INTO mahasiswa (id_mahasiswa,nama,jurusan,alamat,telepon) VALUES ('$id_mahasiswa','$nama','$jurusan','$alamat','$telepon')";
+    $query_input =mysql_query($input);
+    if ($query_input) {
+    //Jika Sukses
+    ?>
+        <script language="JavaScript">
+        alert('Input Data Mahasiswa Berhasil');
+        document.location='download-script-form-input-data.php';
+        </script>
+    <?php
+    }
+    else {
+    //Jika Gagal
+    echo "Input Data Mahasiswa Gagal!, Silahkan diulangi!";
+    }
+//Tutup koneksi engine MySQL
+    mysql_close($Open);
+    }
+}
+?>
